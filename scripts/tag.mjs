@@ -12,9 +12,9 @@ import {
   admitCommunication,
   articulateCommunication,
   load,
-  read,
+  readGrammar,
   settle,
-} from "@red-cup-engineering/communicating";
+} from "@red-cup-engineering/communicating/grammar-reading";
 import { anchorNativeReading } from "../src/source-anchoring.mjs";
 
 /**
@@ -36,7 +36,7 @@ export function createTag(rawBundle, { includeRoleBy = false } = {}) {
    * then open-class suffix morphology, floor = noun). Exposed standalone
    * because the original recovered parity test asserted against it directly. */
   function tagWordPos(word) {
-    return read(word, bundle).parse.words[0]?.tags ?? [];
+    return readGrammar(word, bundle).parse.words[0]?.tags ?? [];
   }
 
   /** Tokenize on the engine's own tokenizer for this bundle — either the
@@ -67,7 +67,7 @@ export function createTag(rawBundle, { includeRoleBy = false } = {}) {
     // downstream editor nor this wrapper may guess coordinates from word text.
     const articulatedSpans = articulateCommunication(admitCommunication(text), bundle).spans;
     const sentences = settle(text, bundle).readings.map(({ span: sentenceSpan }) => {
-      const reading = read(sentenceSpan.text, bundle);
+      const reading = readGrammar(sentenceSpan.text, bundle);
       const result = reading.parse;
       const sourceBinding = anchorNativeReading({
         sourceText: text, sentenceSpan, articulatedSpans, parsedWords: result.words,
