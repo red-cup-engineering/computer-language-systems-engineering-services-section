@@ -10,3 +10,18 @@ The tag factory receives parsing, roles and cohomology through Communicating's
 `/grammar-reading` subpath. The full Communicating reading uses the same
 projection. Tagging loads grammar and settlement without the application
 providers for RPC, HTML, HTTP or Markdown.
+
+`tagText(text, { sourceOccurrences: true })` adds an `occurrences` record
+to sentences that have exact original-document word bindings. The
+`communicating.source-occurrences.v1` record contains one pair of sentence-local
+word indices per arc and one record of sentence-local word indices per role
+frame. Null optional roles remain null. The indices address the parallel
+`words` and `wordSourceSpans` arrays and preserve repeated spellings as
+distinct occurrences. The older spelling-based projections remain available.
+
+`tagText(text, { sourceAttributions: true })` projects the grammar owner's
+reporting frames as `communicating.source-attributions.v1`. Each entry
+retains the original speaker, cue and content text with absolute UTF-16
+spans. The projection withholds the entire map if any part of a frame
+disagrees with the admitted sentence source. These frames remain grammatical
+attribution candidates.

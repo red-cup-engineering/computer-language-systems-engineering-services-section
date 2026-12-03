@@ -44,3 +44,20 @@ export function anchorNativeReading({ sourceText, sentenceSpan, articulatedSpans
   return { sourceSpan, wordSourceSpans: spans, sourceBinding: 'native-exact',
     sourceBindingReason: null };
 }
+
+/** Project the grammar owner's sentence-local reporting spans into the document. */
+export function anchorNativeAttributions({ sourceText, sentenceSpan, attributions }) {
+  if (!spanIsSourceExact(sourceText, sentenceSpan) || !Array.isArray(attributions)) return undefined;
+  const sourceSpan = part => {
+    if (!part || !spanIsSourceExact(sentenceSpan.text, part)) return null;
+    return { text: part.text, sourceSpan: [sentenceSpan.start + part.start, sentenceSpan.start + part.end] };
+  };
+  const projected = attributions.map(attribution => ({
+    kind: attribution.kind,
+    speaker: sourceSpan(attribution.speaker),
+    cue: sourceSpan(attribution.cue),
+    content: sourceSpan(attribution.content),
+  }));
+  if (projected.some(at => !at.speaker || !at.cue || !at.content)) return undefined;
+  return { kind: 'communicating.source-attributions.v1', entries: projected };
+}
