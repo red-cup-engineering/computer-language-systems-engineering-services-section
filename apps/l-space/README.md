@@ -30,7 +30,7 @@ The receipt states its hypotheses: the sheaf direction needs a connected fiber g
 ## Industry formats at the edges
 
 - **Locales.** BCP 47 tags, canonicalised by CLDR. Autonyms, script direction, dates, plurals, collation and word segmentation all come from `Intl` (ICU 78 / CLDR 48, which includes Lakota). Mandarin is `zh-Hans`, and `cmn-Hans` is canonicalised to it.
-- **Messages.** ARB catalogs (`locales/*.arb`), one per locale, with ICU MessageFormat strings, formatted by FormatJS `intl-messageformat`. Evidence lives in each message's `x-l-space` metadata, which ARB-aware translation management systems keep.
+- **Messages.** ARB catalogs (`locales/*.arb`), one per locale, with ICU MessageFormat strings, parsed by the FormatJS ICU parser and rendered with the platform’s Intl APIs. Evidence lives in each message's `x-l-space` metadata, which ARB-aware translation management systems keep.
 - **Interchange.** `toXliff` and `fromXliff` exchange XLIFF 2.0 files with translators and TMSs. Each segment's state comes from its reading: `reviewed`, `translated`, or `initial` with an `l-space:*` subState.
 - **HTTP.** `requestLocale` and `localeRedirect` choose the locale by path, then the `lang` cookie, then `Accept-Language` (RFC 9110). `negotiate` matches using RFC 4647 lookup, then CLDR likely subtags, so `zh-CN` reaches `zh-Hans` and `zh-TW` does not. Alternates are announced as `hreflang` link elements, RFC 8288 `Link` headers, and sitemap `xhtml:link` entries with `x-default`.
 
