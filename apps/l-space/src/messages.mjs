@@ -14,8 +14,8 @@
  * select has `other`, so any well-formed target is total.
  */
 import { parse, TYPE } from "@formatjs/icu-messageformat-parser";
-import { IntlMessageFormat } from "intl-messageformat";
 import { languageTag } from "@red-cup-engineering/typed-content/language";
+import { createMessageRenderer } from "./message-rendering.mjs";
 
 const KIND = Object.freeze({
   [TYPE.argument]: "any",
@@ -105,16 +105,21 @@ export function typeCheck(type, targetMessage) {
 
 const compiled = new Map();
 
-/** Format one ICU message for a locale. Rich-text tags are given as functions of their rendered children. */
-export function formatMessage(message, locale, values = {}) {
+function compiledMessage(message, locale) {
   const tag = languageTag(locale);
   const key = `${tag}\u0000${message}`;
   let format = compiled.get(key);
   if (format === undefined) {
-    format = new IntlMessageFormat(message, tag);
+    const parsedLocale = new Intl.Locale(Intl.NumberFormat.supportedLocalesOf(tag)[0] ?? tag);
+    format = createMessageRenderer(parse(message, { locale: parsedLocale }), tag, message);
     compiled.set(key, format);
   }
-  const result = format.format(values);
+  return format;
+}
+
+/** Format one ICU message for a locale. Rich-text tags are given as functions of their rendered children. */
+export function formatMessage(message, locale, values = {}) {
+  const result = compiledMessage(message, locale)(values);
   return Array.isArray(result) ? result.join("") : String(result);
 }
 
@@ -134,18 +139,12 @@ const isTrusted = (value) => value !== null && typeof value === "object" && type
  * only its escaped content.
  */
 export function formatHtml(message, locale, values = {}, tags = {}) {
-  const tag = languageTag(locale);
-  const key = `${tag}\u0000${message}`;
-  let format = compiled.get(key);
-  if (format === undefined) {
-    format = new IntlMessageFormat(message, tag);
-    compiled.set(key, format);
-  }
+  const format = compiledMessage(message, locale);
   const join = (parts) => (Array.isArray(parts) ? parts : [parts]).map((part) => (isTrusted(part) ? part.trustedHtml : escapeHtml(part))).join("");
   const signature = signatureOf(message);
   const renderers = Object.fromEntries(signature.tags.map((name) => [name, (chunks) => trustedHtml(typeof tags[name] === "function" ? tags[name](join(chunks)) : join(chunks))]));
   // A non-string part keeps the formatter from merging it into text, so trusted values survive as parts.
-  const parts = format.format({ ...values, ...renderers });
+  const parts = format({ ...values, ...renderers });
   return join(parts);
 }
 
